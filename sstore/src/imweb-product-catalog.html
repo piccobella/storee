@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>럭셔리 뷰티 카탈로그</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background-color: #f9fafb;
+            color: #111827;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .catalog-wrapper {
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 280px;
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 20px;
+        }
+
+        .sidebar h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .filter-section {
+            margin-bottom: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .filter-section:last-child {
+            border-bottom: none;
+        }
+
+        .filter-section h3 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #374151;
+        }
+
+        /* Price Slider */
+        .price-range {
+            margin-bottom: 16px;
+        }
+
+        .price-values {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .slider-container {
+            position: relative;
+            height: 6px;
+            background: #e5e7eb;
+            border-radius: 3px;
+            margin: 20px 0;
+        }
+
+        .slider-track {
+            position: absolute;
+            height: 100%;
+            background: #3b82f6;
+            border-radius: 3px;
+        }
+
+        .slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            background: transparent;
+            position: absolute;
+            pointer-events: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #3b82f6;
+            border: 2px solid white;
+            border-radius: 50%;
+            cursor: pointer;
+            pointer-events: auto;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            background: #3b82f6;
+            border: 2px solid white;
+            border-radius: 50%;
+            cursor: pointer;
+            pointer-events: auto;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        /* Price Range Buttons */
+        .price-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .price-btn {
+            padding: 8px 12px;
+            border: 1px solid #e5e7eb;
+            background: white;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .price-btn:hover {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .price-btn.active {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+
+        /* Brand Checkboxes */
+        .brand-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .brand-item {
+            display: flex;
+            align-items: center;
+            padding: 6px 0;
+        }
+
+        .brand-item input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            margin-right: 8px;
+            cursor: pointer;
+        }
+
+        .brand-item label {
+            flex: 1;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand-count {
+            color: #9ca3af;
+            font-size: 12px;
+        }
+
+        /* Reset Button */
+        .reset-btn {
+            width: 100%;
+            padding: 10px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .reset-btn:hover {
+            background: #dc2626;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .results-count {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        /* Product Grid */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 260px;
+            object-fit: cover;
+            background: #f3f4f6;
+        }
+
+        .product-info {
+            padding: 16px;
+        }
+
+        .product-brand {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 4px;
+        }
+
+        .product-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #111827;
+        }
+
+        .product-description {
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .product-price {
+            font-size: 18px;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            background: white;
+            border-radius: 12px;
+        }
+
+        .empty-state h3 {
+            font-size: 20px;
+            margin-bottom: 12px;
+            color: #111827;
+        }
+
+        .empty-state p {
+            color: #6b7280;
+            margin-bottom: 20px;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-top: 40px;
+        }
+
+        .page-btn {
+            padding: 8px 12px;
+            border: 1px solid #e5e7eb;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .page-btn:hover:not(:disabled) {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .page-btn.active {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .catalog-wrapper {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                position: static;
+            }
+
+            .product-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+        }
+
+        @media (max-width: 640px) {
+            .product-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 12px;
+            }
+
+            .price-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="catalog-wrapper">
+            <!-- Sidebar Filter -->
+            <aside class="sidebar">
+                <h2>필터</h2>
+
+                <!-- Price Range Section -->
+                <div class="filter-section">
+                    <h3>가격 범위</h3>
+                    <div class="price-range">
+                        <div class="price-values">
+                            <span id="minPriceLabel">₩0</span>
+                            <span id="maxPriceLabel">₩50,000</span>
+                        </div>
+                        <div class="slider-container">
+                            <div class="slider-track" id="sliderTrack"></div>
+                            <input type="range" min="0" max="50000" value="0" step="1000" class="slider" id="minSlider">
+                            <input type="range" min="0" max="50000" value="50000" step="1000" class="slider" id="maxSlider">
+                        </div>
+                    </div>
+                    <div class="price-buttons">
+                        <button class="price-btn" data-min="0" data-max="9999">1만원 미만</button>
+                        <button class="price-btn" data-min="10000" data-max="20000">1만원-2만원</button>
+                        <button class="price-btn" data-min="20000" data-max="30000">2만원-3만원</button>
+                        <button class="price-btn" data-min="30000" data-max="100000">3만원 이상</button>
+                    </div>
+                </div>
+
+                <!-- Brand Section -->
+                <div class="filter-section">
+                    <h3>브랜드</h3>
+                    <div class="brand-list" id="brandList"></div>
+                </div>
+
+                <!-- Reset Button -->
+                <button class="reset-btn" id="resetBtn">필터 초기화</button>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <div class="results-header">
+                    <div class="results-count" id="resultsCount">총 24개 상품</div>
+                </div>
+
+                <!-- Product Grid -->
+                <div class="product-grid" id="productGrid"></div>
+
+                <!-- Empty State (hidden by default) -->
+                <div class="empty-state" id="emptyState" style="display: none;">
+                    <h3>필터에 맞는 상품이 없습니다</h3>
+                    <p>다른 조건으로 검색해보세요</p>
+                    <button class="reset-btn" onclick="resetFilters()">필터 초기화</button>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination" id="pagination"></div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Product Data
+        const products = [
+            { id: '1', name: '라스트 벨벳 쉐도우', brand: '삐아', price: 15000, image: 'https://i.ibb.co/9FV5gXQ/2026-02-12-102140.png', category: '페이스메이크업', description: '부드러운 벨벳 텍스처의 고발색 쉐도우' },
+            { id: '2', name: '롱웨어 푸딩 팟', brand: '삐아', price: 28000, image: 'https://i.ibb.co/67MyTG5z/2026-02-12-102110.png', category: '베이스메이크업', description: '하루 종일 지속되는 세미 매트 블러치크' },
+            { id: '3', name: '아이글로우 쉐딩', brand: '어바웃톤', price: 18000, image: 'https://i.ibb.co/N6YKQwdv/2026-02-12-102016.png', category: '페이스메이크업', description: '자연스러운 음영 표현을 위한 쉐딩' },
+            { id: '4', name: '블러리 롱래스팅 쿠션', brand: '어바웃톤', price: 16000, image: 'https://i.ibb.co/hRJcmTZQ/2026-02-12-101947.png', category: '페이스메이크업', description: '촉촉하게 높은 커버력의 롱래스팅 쿠션' },
+            { id: '5', name: '쥬시 래스팅 치크', brand: '롬앤', price: 13000, image: 'https://i.ibb.co/W4vZYCM4/2026-02-12-102052.png', category: '페이스메이크업', description: '촉촉하고 생생한 과즙 치크' },
+            { id: '6', name: '베러댄 아이즈 멀멀 립글로우', brand: '롬앤', price: 21000, image: 'https://i.ibb.co/hFjwXVVJ/image.jpg', category: '립메이크업', description: '다양한 무드 연출이 가능한 멀멀 컬러' },
+            { id: '7', name: '클린 롱래스팅 쿠션', brand: '바닐라코', price: 18000, image: 'https://i.ibb.co/wFHghRGx/2026-02-12-102342.png', category: '페이스메이크업', description: '메이크업을 완성을 높여주는 쿠션' },
+            { id: '8', name: '글로우 틴트', brand: '바닐라코', price: 22000, image: 'https://i.ibb.co/HT69tBKN/2026-02-12-102326.png', category: '베이스메이크업', description: '매끄러운 립 표현을 위한 틴트' },
+            { id: '9', name: '트윙클 팝 아이라이너', brand: '투쿨포스쿨', price: 12000, image: 'https://i.ibb.co/mVgKJNdW/2026-02-12-102202.png', category: '아이메이크업', description: '반짝이는 글리터로 눈매를 화사하게' },
+            { id: '10', name: '아트클래스 바이 로댕 글로우', brand: '투쿨포스쿨', price: 16000, image: 'https://i.ibb.co/ymmvK92m/2026-02-12-102442.png', category: '페이스메이크업', description: '입체적인 립윤곽을 만드는 립글로우' },
+            { id: '11', name: '무드앤시너 멀티 립밤', brand: '힌스', price: 14000, image: 'https://i.ibb.co/KpW7G26Y/2026-02-11-140117.png', category: '립메이크업', description: '입술, 볼, 눈가에 사용 가능한 멀티 립밤' },
+            { id: '12', name: '뉴뎁스 아이섀도우 팔레트', brand: '힌스', price: 24000, image: 'https://i.ibb.co/pBp28246/2026-02-11-140029.png', category: '아이메이크업', description: '깊이 있는 컬러 연출이 가능한 팔레트' },
+            { id: '13', name: '킬 커버 파운웨어 쿠션', brand: '클리오', price: 26000, image: 'https://i.ibb.co/3mbbKpKC/2026-02-12-102728.png', category: '베이스메이크업', description: '높은 커버력의 롱래스팅 쿠션' },
+            { id: '14', name: '프로 아이 팔레트', brand: '클리오', price: 28000, image: 'https://i.ibb.co/67QXLgWv/2026-02-12-102718.png', category: '아이메이크업', description: '프로 메이크업 아티스트의 10색 아이섀도우' },
+            { id: '15', name: '매드 매트 립스틱', brand: '클리오', price: 17000, image: 'https://i.ibb.co/TxtgFZJJ/2026-02-12-102705.png', category: '립메이크업', description: '진한 발색과 매트한 마무리의 립스틱' },
+            { id: '16', name: '에센셜 스타 아이라이너', brand: '정샘물', price: 15000, image: 'https://i.ibb.co/dw3hXXWp/2026-02-12-102747.png', category: '아이메이크업', description: '깔끔한 라인을 그릴 수 있는 아이라이너' },
+            { id: '17', name: '하이퍼포먼스 쿠션', brand: '정샘물', price: 32000, image: 'https://i.ibb.co/bgJpLjBg/2026-02-12-102800.png', category: '베이스메이크업', description: '완벽한 커버력과 지속력의 프리미엄 쿠션' },
+            { id: '18', name: '글로우 틴트', brand: '정샘물', price: 19000, image: 'https://i.ibb.co/bgydhx0N/2026-02-12-102814.png', category: '립메이크업', description: '윤기 나는 입술을 연출하는 글로우 틴트' },
+            { id: '19', name: '트루 컬러 치크', brand: '삐아', price: 16000, image: 'https://i.ibb.co/gbHYX4P3/2026-02-12-102151.png', category: '페이스메이크업', description: '자연스러운 혈색을 표현하는 치크' },
+            { id: '20', name: '무드온 아이즈', brand: '어바웃톤', price: 14000, image: 'https://i.ibb.co/N2sy84h0/2026-02-12-101909.png', category: '아이메이크업', description: '분위기 있는 눈매를 완성하는 아이섀도우' },
+            { id: '21', name: '베터댄 매트 립스틱', brand: '롬앤', price: 15000, image: 'https://i.ibb.co/svPMT58w/2026-02-11-140145.png', category: '립메이크업', description: '부드럽게 발리는 매트 립스틱' },
+            { id: '22', name: '슈퍼 픽스 세팅 파우더', brand: '투쿨포스쿨', price: 14000, image: 'https://i.ibb.co/ymmvK92m/2026-02-12-102442.png', category: '베이스메이크업', description: '메이크업을 오래 지속시키는 세팅 파우더' },
+            { id: '23', name: '트루 디멘션 래디언스 발머', brand: '힌스', price: 22000, image: 'https://i.ibb.co/69jsVS5/2026-02-11-135724.png', category: '페이스메이크업', description: '자연스러운 광채를 더하는 하이라이터' },
+            { id: '24', name: '페리페라 잉크 더 벨벳', brand: '클리오', price: 9000, image: 'https://images.unsplash.com/photo-1653221876213-2c765b7ade25?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=400', category: '립메이크업', description: '부드러운 벨벳 텍스처의 틴트' }
+        ];
+
+        const brands = ['삐아', '어바웃톤', '롬앤', '바닐라코', '투쿨포스쿨', '힌스', '클리오', '정샘물'];
+
+        // State
+        let filters = {
+            minPrice: 0,
+            maxPrice: 50000,
+            selectedBrands: []
+        };
+
+        let currentPage = 1;
+        const itemsPerPage = 12;
+
+        // Initialize
+        function init() {
+            renderBrandList();
+            updateSliders();
+            renderProducts();
+            attachEventListeners();
+        }
+
+        // Format Price
+        function formatPrice(price) {
+            return '₩' + price.toLocaleString('ko-KR');
+        }
+
+        // Render Brand List
+        function renderBrandList() {
+            const brandList = document.getElementById('brandList');
+            brandList.innerHTML = brands.map(brand => {
+                const count = products.filter(p => p.brand === brand).length;
+                return `
+                    <div class="brand-item">
+                        <input type="checkbox" id="brand-${brand}" value="${brand}" onchange="handleBrandChange(this)">
+                        <label for="brand-${brand}">
+                            <span>${brand}</span>
+                            <span class="brand-count">${count}</span>
+                        </label>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Filter Products
+        function getFilteredProducts() {
+            return products.filter(product => {
+                const priceMatch = product.price >= filters.minPrice && product.price <= filters.maxPrice;
+                const brandMatch = filters.selectedBrands.length === 0 || filters.selectedBrands.includes(product.brand);
+                return priceMatch && brandMatch;
+            });
+        }
+
+        // Render Products
+        function renderProducts() {
+            const filteredProducts = getFilteredProducts();
+            const productGrid = document.getElementById('productGrid');
+            const emptyState = document.getElementById('emptyState');
+            const resultsCount = document.getElementById('resultsCount');
+
+            if (filteredProducts.length === 0) {
+                productGrid.style.display = 'none';
+                emptyState.style.display = 'block';
+                resultsCount.textContent = '검색 결과 없음';
+                document.getElementById('pagination').innerHTML = '';
+                return;
+            }
+
+            productGrid.style.display = 'grid';
+            emptyState.style.display = 'none';
+
+            // Pagination
+            const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+            const startIdx = (currentPage - 1) * itemsPerPage;
+            const endIdx = startIdx + itemsPerPage;
+            const paginatedProducts = filteredProducts.slice(startIdx, endIdx);
+
+            resultsCount.textContent = `총 ${filteredProducts.length}개 상품`;
+
+            // Render product cards
+            productGrid.innerHTML = paginatedProducts.map(product => `
+                <div class="product-card">
+                    <img src="${product.image}" alt="${product.name}" class="product-image" loading="lazy">
+                    <div class="product-info">
+                        <div class="product-brand">${product.brand}</div>
+                        <div class="product-name">${product.name}</div>
+                        <div class="product-description">${product.description}</div>
+                        <div class="product-price">${formatPrice(product.price)}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            renderPagination(totalPages);
+        }
+
+        // Render Pagination
+        function renderPagination(totalPages) {
+            const pagination = document.getElementById('pagination');
+            
+            if (totalPages <= 1) {
+                pagination.innerHTML = '';
+                return;
+            }
+
+            let html = '';
+
+            // Previous button
+            html += `<button class="page-btn" onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>이전</button>`;
+
+            // Page numbers
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
+                    html += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+                } else if (i === currentPage - 2 || i === currentPage + 2) {
+                    html += `<span>...</span>`;
+                }
+            }
+
+            // Next button
+            html += `<button class="page-btn" onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>다음</button>`;
+
+            pagination.innerHTML = html;
+        }
+
+        // Go to Page
+        function goToPage(page) {
+            const totalPages = Math.ceil(getFilteredProducts().length / itemsPerPage);
+            if (page < 1 || page > totalPages) return;
+            currentPage = page;
+            renderProducts();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Handle Brand Change
+        function handleBrandChange(checkbox) {
+            if (checkbox.checked) {
+                filters.selectedBrands.push(checkbox.value);
+            } else {
+                filters.selectedBrands = filters.selectedBrands.filter(b => b !== checkbox.value);
+            }
+            currentPage = 1;
+            renderProducts();
+        }
+
+        // Update Sliders
+        function updateSliders() {
+            const minSlider = document.getElementById('minSlider');
+            const maxSlider = document.getElementById('maxSlider');
+            const minLabel = document.getElementById('minPriceLabel');
+            const maxLabel = document.getElementById('maxPriceLabel');
+            const track = document.getElementById('sliderTrack');
+
+            const min = parseInt(minSlider.value);
+            const max = parseInt(maxSlider.value);
+
+            if (min > max - 1000) {
+                if (this === minSlider) {
+                    minSlider.value = max - 1000;
+                } else {
+                    maxSlider.value = min + 1000;
+                }
+                return;
+            }
+
+            filters.minPrice = min;
+            filters.maxPrice = max;
+
+            minLabel.textContent = formatPrice(min);
+            maxLabel.textContent = formatPrice(max);
+
+            const percentMin = (min / 50000) * 100;
+            const percentMax = (max / 50000) * 100;
+            track.style.left = percentMin + '%';
+            track.style.width = (percentMax - percentMin) + '%';
+
+            currentPage = 1;
+            renderProducts();
+            
+            // Deselect price buttons
+            document.querySelectorAll('.price-btn').forEach(btn => btn.classList.remove('active'));
+        }
+
+        // Handle Price Button
+        function handlePriceButton(button) {
+            const min = parseInt(button.dataset.min);
+            const max = parseInt(button.dataset.max);
+
+            document.querySelectorAll('.price-btn').forEach(btn => btn.classList.remove('active'));
+            button.classList.add('active');
+
+            document.getElementById('minSlider').value = min;
+            document.getElementById('maxSlider').value = max;
+            updateSliders();
+        }
+
+        // Reset Filters
+        function resetFilters() {
+            filters = {
+                minPrice: 0,
+                maxPrice: 50000,
+                selectedBrands: []
+            };
+            currentPage = 1;
+
+            document.getElementById('minSlider').value = 0;
+            document.getElementById('maxSlider').value = 50000;
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+            document.querySelectorAll('.price-btn').forEach(btn => btn.classList.remove('active'));
+
+            updateSliders();
+            renderProducts();
+        }
+
+        // Attach Event Listeners
+        function attachEventListeners() {
+            const minSlider = document.getElementById('minSlider');
+            const maxSlider = document.getElementById('maxSlider');
+
+            minSlider.addEventListener('input', updateSliders);
+            maxSlider.addEventListener('input', updateSliders);
+
+            document.querySelectorAll('.price-btn').forEach(btn => {
+                btn.addEventListener('click', () => handlePriceButton(btn));
+            });
+
+            document.getElementById('resetBtn').addEventListener('click', resetFilters);
+        }
+
+        // Start the app
+        init();
+    </script>
+</body>
+</html>
